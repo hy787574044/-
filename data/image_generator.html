@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>不对劲文学 - 图片生成器</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft YaHei", sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            background: #ff2442;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        button:hover { background: #e01f3c; transform: scale(1.05); }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .card-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .card {
+            width: 300px;
+            height: 400px;
+            border-radius: 12px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border: 3px solid rgba(255,255,255,0.8);
+            border-radius: 12px;
+            pointer-events: none;
+        }
+
+        .card-tag {
+            background: rgba(255,255,255,0.9);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            display: inline-block;
+            color: inherit;
+        }
+
+        .card-day {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: bold;
+            line-height: 1.4;
+            margin-top: 20px;
+        }
+
+        .card-keyword {
+            background: rgba(255,255,255,0.3);
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 18px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .card-decoration {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        .card-circle {
+            width: 120px;
+            height: 120px;
+            border: 3px solid rgba(255,255,255,0.8);
+            border-radius: 50%;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .card-footer {
+            font-size: 14px;
+            text-align: center;
+            opacity: 0.9;
+        }
+
+        .download-btn {
+            margin-top: 10px;
+            padding: 8px 16px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .download-btn:hover { background: #555; }
+
+        /* 配色方案 */
+        .scheme-1 { background: linear-gradient(180deg, #ffb6c1 0%, #ff9aa2 100%); color: #5a3d5a; }
+        .scheme-2 { background: linear-gradient(180deg, #add8e6 0%, #87ceeb 100%); color: #3c5064; }
+        .scheme-3 { background: linear-gradient(180deg, #ffdaa9 0%, #ffcba4 100%); color: #644628; }
+        .scheme-4 { background: linear-gradient(180deg, #dda0dd 0%, #da70d6 100%); color: #5a325a; }
+        .scheme-5 { background: linear-gradient(180deg, #90ee90 0%, #7ccd7c 100%); color: #325032; }
+        .scheme-6 { background: linear-gradient(180deg, #ffe4b5 0%, #ffdab9 100%); color: #645032; }
+        .scheme-7 { background: linear-gradient(180deg, #b0e0e6 0%, #afeeee 100%); color: #3c505a; }
+
+        .info {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <h1>不对劲文学 - 小红书配图生成器</h1>
+
+    <p class="info">点击下方按钮生成图片，然后点击每张卡片下方的"保存图片"按钮下载</p>
+
+    <div class="controls">
+        <button onclick="generateAllCards()">生成全部图片 (21张)</button>
+        <button onclick="downloadAllCards()">批量下载全部</button>
+    </div>
+
+    <div class="cards-container" id="cardsContainer">
+        <!-- 卡片将通过 JS 生成 -->
+    </div>
+
+    <script>
+        // 文章数据
+        const articles = [
+            { day: 1, title: "我感觉我的工资有点不对劲...", keyword: "工资", tags: ["不对劲文学", "打工人的日常"] },
+            { day: 2, title: "我感觉我们部门的KPI有点不对劲...", keyword: "KPI", tags: ["不对劲文学", "职场内卷"] },
+            { day: 3, title: "我感觉我的同事有点不对劲...", keyword: "同事", tags: ["不对劲文学", "职场高手"] },
+            { day: 4, title: "我感觉请假这件事有点不对劲...", keyword: "请假", tags: ["不对劲文学", "带病工作"] },
+            { day: 5, title: "我感觉我们公司的会有点不对劲...", keyword: "开会", tags: ["不对劲文学", "无效会议"] },
+            { day: 6, title: "我感觉加班这件事有点不对劲...", keyword: "加班", tags: ["不对劲文学", "职场内卷"] },
+            { day: 7, title: "我感觉离职这件事有点不对劲...", keyword: "离职", tags: ["不对劲文学", "职场真相"] },
+        ];
+
+        const schemes = ['scheme-1', 'scheme-2', 'scheme-3', 'scheme-4', 'scheme-5', 'scheme-6', 'scheme-7'];
+
+        function generateAllCards() {
+            const container = document.getElementById('cardsContainer');
+            container.innerHTML = '';
+
+            articles.forEach((article, idx) => {
+                for (let cardNum = 1; cardNum <= 3; cardNum++) {
+                    const card = createCard(article, cardNum, idx);
+                    container.appendChild(card);
+                }
+            });
+        }
+
+        function createCard(article, cardNum, dayIndex) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'card-wrapper';
+
+            const scheme = schemes[(dayIndex + cardNum) % schemes.length];
+
+            const card = document.createElement('div');
+            card.className = `card ${scheme}`;
+            card.innerHTML = `
+                <div class="card-header">
+                    <span class="card-tag">#不对劲文学</span>
+                    <span class="card-day">DAY ${article.day} - ${cardNum}/3</span>
+                </div>
+                <div class="card-title">${article.title}</div>
+                <div class="card-keyword">${article.keyword}</div>
+                <div class="card-decoration">
+                    <div class="card-circle">细思极恐</div>
+                </div>
+                <div class="card-footer">职场打工人 | 引发共鸣</div>
+            `;
+
+            const downloadBtn = document.createElement('button');
+            downloadBtn.className = 'download-btn';
+            downloadBtn.textContent = '保存图片';
+            downloadBtn.onclick = () => downloadCard(card, article.day, cardNum);
+
+            wrapper.appendChild(card);
+            wrapper.appendChild(downloadBtn);
+
+            return wrapper;
+        }
+
+        async function downloadCard(cardElement, day, cardNum) {
+            // 使用 html2canvas 库（如果没有加载，使用简单截图提示）
+            if (typeof html2canvas === 'undefined') {
+                // 加载 html2canvas
+                const script = document.createElement('script');
+                script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+                document.head.appendChild(script);
+
+                script.onload = async () => {
+                    await captureAndDownload(cardElement, day, cardNum);
+                };
+            } else {
+                await captureAndDownload(cardElement, day, cardNum);
+            }
+        }
+
+        async function captureAndDownload(element, day, cardNum) {
+            try {
+                const canvas = await html2canvas(element, {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: null
+                });
+
+                const link = document.createElement('a');
+                link.download = `day_${day}_card_${cardNum}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            } catch (e) {
+                alert('保存失败，请尝试右键另存为图片');
+                console.error(e);
+            }
+        }
+
+        async function downloadAllCards() {
+            const cards = document.querySelectorAll('.card');
+            for (let i = 0; i < cards.length; i++) {
+                const day = Math.floor(i / 3) + 1;
+                const cardNum = (i % 3) + 1;
+                await downloadCard(cards[i], day, cardNum);
+                await new Promise(r => setTimeout(r, 500)); // 间隔500ms
+            }
+        }
+
+        // 页面加载时自动生成
+        window.onload = generateAllCards;
+    </script>
+
+    <!-- 加载 html2canvas 用于截图 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</body>
+</html>
